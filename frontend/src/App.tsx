@@ -5,6 +5,7 @@ interface Issue {
   title: string;
   description: string;
   status: 'open' | 'resolved';
+  severity: 1 | 2 | 3;
 }
 
 function App() {
@@ -41,6 +42,20 @@ function App() {
     }
   };
 
+  const handleSeverityChange = async (issueId: number, newSeverity: 1 | 2 | 3) => {
+    try {
+      const updatedIssue = await fetch(`/api/issues/${issueId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ severity: newSeverity })
+      }).then((res) => res.json());
+    
+    setIssues((prev => prev.map((issue) => (issue.id === updatedIssue.id ? updatedIssue : issue))));
+    } catch (error) {
+      console.error('Error updating severity:', error);
+    }
+  };
+
   if (loading) {
     return <div>Loading issues...</div>;
   }
@@ -53,6 +68,13 @@ function App() {
           <li key={issue.id} style={{ marginBottom: '8px' }}>
             <strong>{issue.title}</strong> — {issue.description}
             <div>Status: {issue.status}</div>
+            <div>Severity:
+              <select value={issue.severity}>
+                <option value={1}>1 (High)</option>
+                <option value={2}>2 (Medium)</option>
+                <option value={3}>3 (Low)</option>
+              </select>
+            </div>
             {issue.status === 'open' && (
               <button onClick={() => handleToggleStatus(issue.id)}>
                 Mark Resolved

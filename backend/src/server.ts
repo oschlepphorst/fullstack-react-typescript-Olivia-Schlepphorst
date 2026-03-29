@@ -10,17 +10,19 @@ interface Issue {
   title: string;
   description: string;
   status: 'open' | 'resolved';
+  severity: 1 | 2 | 3;
 }
 
 // In-memory data
 let issues: Issue[] = [
-  { id: 1, title: 'Broken Shaft', description: 'Shaft failed QA', status: 'open' },
-  { id: 2, title: 'Overheating Motor', description: 'Motor overheats after extended use', status: 'open' },
-  { id: 3, title: 'Misaligned Gears', description: 'Alignment is off by 2mm', status: 'resolved' },
+  { id: 1, title: 'Broken Shaft', description: 'Shaft failed QA', status: 'open', severity: 1 },
+  { id: 2, title: 'Overheating Motor', description: 'Motor overheats after extended use', status: 'open', severity: 2 },
+  { id: 3, title: 'Misaligned Gears', description: 'Alignment is off by 2mm', status: 'resolved', severity: 3 },
 ];
 
 // GET all issues
 app.get('/api/issues', (req: Request, res: Response) => {
+  issues.sort((a, b) => b.severity - a.severity); // Sort by severity (3 highest)
   res.json(issues);
 });
 
